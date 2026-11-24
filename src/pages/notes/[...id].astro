@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import Contents from '../../components/Contents.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content, headings } = await render(note);
+const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const { title, description, date } = note.data;
+---
+<SiteLayout title={title} description={description}>
+  <main id="main" class="shell reading">
+    <header class="article-header">
+      <a class="back-link" href={import.meta.env.BASE_URL}>所有文章</a>
+      <h1>{title}</h1>
+      {date && <time datetime={date}>{date}</time>}
+    </header>
+
+    {sections.length > 0 && (
+      <>
+        <aside class="desktop-contents">
+          <h2>本页目录</h2>
+          <Contents headings={sections} />
+        </aside>
+        <details class="mobile-contents">
+          <summary>本页目录</summary>
+          <Contents headings={sections} />
+        </details>
+      </>
+    )}
+
+    <article class="article-prose" aria-label={title}>
+      <Content />
+    </article>
+  </main>
+</SiteLayout>

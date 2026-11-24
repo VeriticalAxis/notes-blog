@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const home = import.meta.env.BASE_URL;
+const notes = (await getCollection('notes')).sort((a, b) =>
+  (b.data.date ?? '').localeCompare(a.data.date ?? '') || a.id.localeCompare(b.id),
+);
+---
+<SiteLayout title="个人笔记" description="个人笔记与文章归档">
+  <main id="main" class="shell index">
+    <h1>文章</h1>
+    <ul class="note-list">
+      {notes.map(({ id, data }) => (
+        <li>
+          {data.date && <time datetime={data.date}>{data.date}</time>}
+          <h2><a href={`${home}notes/${id}/`}>{data.title}</a></h2>
+          <p>{data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </main>
+</SiteLayout>
