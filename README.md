@@ -1,8 +1,14 @@
 # 个人笔记
 
-这是一个用 Astro 构建的静态博客。文章存放在 `src/content/notes/`，第一篇是《从波动光学理解光路》。
+这是一个用 Astro 构建、通过 GitHub Pages 发布的 Markdown 笔记博客。
 
-## 本地运行
+- **博客网址** [https://veriticalaxis.github.io/notes-blog/](https://veriticalaxis.github.io/notes-blog/)
+- **首次上线** [2026 年 11 月 24 日 11:04:20（北京时间，UTC+8）](https://github.com/VeriticalAxis/notes-blog/actions/runs/45316826035/job/138185707984)
+- **首篇文章** [从波动光学理解光路](https://veriticalaxis.github.io/notes-blog/notes/wave-optics-light-path/)
+
+## 配置方式
+
+### 本地运行
 
 使用 Node.js 24。在本项目目录打开 Windows PowerShell，运行以下命令。
 
@@ -12,6 +18,16 @@ npm.cmd run dev
 ```
 
 打开 [本地首页](http://localhost:4321/)。运行 `npm.cmd run build` 可以生成部署用的 `dist/`。
+
+### Markdown 渲染
+
+在 [`astro.config.mjs`](astro.config.mjs) 中，Unified 负责解析 Markdown，`remark-math` 识别公式，`rehype-katex` 将公式渲染成网页内容。宽表格和独立公式的横向滚动由 [`src/rehype-scrollable.mjs`](src/rehype-scrollable.mjs) 配置。
+
+### GitHub Pages
+
+1. 在仓库的 **Settings → Pages** 中，将 **Source** 设为 **GitHub Actions**。 [Pages 设置](https://github.com/VeriticalAxis/notes-blog/settings/pages)
+2. [部署工作流](.github/workflows/deploy.yml) 使用 Node.js 24 构建，每次推送到 `main` 时自动发布，也可在 **Actions → Deploy to GitHub Pages** 手动运行。
+3. Astro 在 GitHub Actions 中读取 `GITHUB_REPOSITORY`，为当前仓库生成 `/notes-blog/` 路径。本地预览使用 `/`。
 
 ## 添加文章
 
@@ -26,9 +42,7 @@ description: 一句话概括这篇笔记。
 这里开始写正文。行内公式用 $...$，独立公式用两行 $$ 包围。
 ```
 
-## 发布到 GitHub Pages
-
-项目仓库是 [VeriticalAxis/notes-blog](https://github.com/VeriticalAxis/notes-blog)。文章在本地预览后，从项目目录提交并推送到 `main`。
+在本地预览文章后，从项目目录提交并推送。
 
 ```powershell
 git add src/content/notes/
@@ -36,6 +50,4 @@ git commit -m "Update notes"
 git push origin main
 ```
 
-在仓库的 **Settings → Pages** 里选择 **GitHub Actions** 作为发布源。每次推送到 `main` 都会触发部署，也可以在 **Actions → Deploy to GitHub Pages** 里手动运行。部署成功后，**Settings → Pages** 会显示站点地址。
-
-构建会读取 GitHub 仓库名来生成站点路径，同时支持 `用户名.github.io` 和 `用户名.github.io/仓库名/`。公开仓库中的文章源文件也可被浏览，提交时只保留准备公开的内容。
+这个仓库是公开的，提交的 Markdown 源文件也可被浏览。
