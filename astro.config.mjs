@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeHeadingLabels from './src/rehype-heading-labels.mjs';
 import rehypeScrollable from './src/rehype-scrollable.mjs';
 
 const [owner, repository] = (process.env.GITHUB_REPOSITORY ?? '').split('/');
@@ -16,7 +17,11 @@ export default defineConfig({
     processor: unified({
       smartypants: false,
       remarkPlugins: [remarkMath],
-      rehypePlugins: [[rehypeKatex, { strict: 'ignore' }], rehypeScrollable],
+      rehypePlugins: [
+        [rehypeKatex, { strict: 'ignore' }],
+        rehypeHeadingLabels,
+        rehypeScrollable,
+      ],
     }),
   },
 });
